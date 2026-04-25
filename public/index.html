@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Aurevia AI</title>
+  <style>
+    body {
+      background: #0b0f1a;
+      color: white;
+      font-family: Arial;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+
+    #chatbox {
+      width: 90%;
+      max-width: 400px;
+      height: 400px;
+      background: #111827;
+      border-radius: 10px;
+      padding: 10px;
+      overflow-y: auto;
+    }
+
+    .msg {
+      margin: 5px 0;
+    }
+
+    .user { color: #00aaff; }
+    .bot { color: #ccc; }
+
+    input {
+      width: 80%;
+      padding: 10px;
+      border: none;
+      outline: none;
+    }
+
+    button {
+      padding: 10px;
+      background: #00aaff;
+      border: none;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+<h2>Aurevia AI</h2>
+
+<div id="chatbox"></div>
+
+<div>
+  <input id="input" placeholder="Ask anything..." />
+  <button onclick="send()">Send</button>
+</div>
+
+<script>
+async function send() {
+  const input = document.getElementById("input");
+  const chatbox = document.getElementById("chatbox");
+
+  const message = input.value;
+  if (!message) return;
+
+  chatbox.innerHTML += `<div class="msg user">You: ${message}</div>`;
+
+  const res = await fetch("/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message })
+  });
+
+  const data = await res.json();
+
+  chatbox.innerHTML += `<div class="msg bot">Aurevia: ${data.reply}</div>`;
+  chatbox.scrollTop = chatbox.scrollHeight;
+
+  input.value = "";
+}
+</script>
+
+</body>
+</html>
